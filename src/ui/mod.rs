@@ -32,6 +32,7 @@ pub const ES_AUTOHSCROLL: WINDOW_STYLE = WINDOW_STYLE(0x0000_0080);
 pub const ES_MULTILINE: WINDOW_STYLE = WINDOW_STYLE(0x0000_0004);
 pub const ES_AUTOVSCROLL: WINDOW_STYLE = WINDOW_STYLE(0x0000_0040);
 pub const ES_WANTRETURN: WINDOW_STYLE = WINDOW_STYLE(0x0000_1000);
+pub const CBS_DROPDOWNLIST: WINDOW_STYLE = WINDOW_STYLE(0x0000_0003);
 
 /// Register a window class backed by `wndproc`. Returns the class ATOM (0 on failure).
 pub fn register_class(name: &str, wndproc: WNDPROC) -> u16 {
@@ -103,9 +104,8 @@ unsafe fn create_font() -> HFONT {
     let mut lf = LOGFONTW::default();
     lf.lfHeight = height;
     lf.lfWeight = FW_NORMAL.0 as i32;
-    lf.lfCharSet = DEFAULT_CHARSET.0 as u8;
-    // DEFAULT_QUALITY
-    lf.lfQuality = 0;
+    lf.lfCharSet = DEFAULT_CHARSET;
+    lf.lfQuality = DEFAULT_QUALITY;
 
     for face in ["Microsoft YaHei", "Segoe UI"] {
         let w = to_wide(face);

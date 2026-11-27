@@ -3,7 +3,7 @@
 use crate::i18n;
 use crate::msg::WM_LANG_CHANGED;
 use crate::theme::{self, CtlKind};
-use crate::ui::{ctx_from_hwnd, set_font, BS_AUTOCHECKBOX, BS_PUSHBUTTON, ES_AUTOHSCROLL};
+use crate::ui::{ctx_from_hwnd, set_font, BS_AUTOCHECKBOX, BS_PUSHBUTTON, CBS_DROPDOWNLIST, ES_AUTOHSCROLL};
 use crate::util::{browse_folder, get_window_text, pcwstr, set_window_text, to_wide};
 use crate::AppInner;
 use std::sync::Arc;
