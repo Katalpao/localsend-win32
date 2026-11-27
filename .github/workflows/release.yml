@@ -1,0 +1,53 @@
+name: Build & Release
+
+# 两种触发：手动触发（验证用）／发布 v 开头的 tag 时（正式发布用）
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+# 自动创建 Release 需要写权限
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: 拉取源码
+        uses: actions/checkout@v4
+
+      # reqwest→rustls 链路引入的 aws-lc-sys 需要 NASM，runner 没预装
+      - name: 安装 NASM
+        uses: ilammy/setup-nasm@v1
+
+      - name: 安装 Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
+
+      # 缓存依赖，第二次构建起大幅提速
+      - name: 缓存构建产物
+        uses: Swatinem/rust-cache@v2
+
+      - name: 编译
+        run: cargo build --release
+
+      - name: 打包 zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path target/release/localsend-win32.exe `
+            -DestinationPath localsend-win32-x64.zip
+
+      # 上传到本次运行的 Artifacts（90 天有效，供自己下载验证）
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: localsend-win32-x64
+          path: localsend-win32-x64.zip
+
+      # 仅 tag 触发时执行：把 zip 挂到 Release 页
+      - name: 发布到 GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: localsend-win32-x64.zip
+          generate_release_notes: true
