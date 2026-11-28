@@ -34,7 +34,7 @@ jobs:
       - name: 打包 zip
         shell: pwsh
         run: |
-          Compress-Archive -Path target/release/localsend-win32.exe `
+          Compress-Archive -Path target/release/localsend-win32.exe, lang `
             -DestinationPath localsend-win32-x64.zip
 
       # 上传到本次运行的 Artifacts（90 天有效，供自己下载验证）
