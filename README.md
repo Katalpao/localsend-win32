@@ -21,7 +21,9 @@
 
 ### 快速上手
 
-1. 从 [Releases](../../releases) 页下载 `localsend-win32-x64.zip` 并解压（zip 内含 exe 和 `lang/` 语言包目录，**请保持两者同目录**）
+1. 从 [Releases](../../releases) 页下载 zip 并解压（zip 内含 exe 和 `lang/` 语言包目录，**请保持两者同目录**）：
+   - `localsend-win32-x86.zip` —— **默认 32 位包**，32/64 位 Windows 均可运行
+   - `localsend-win32-x64.zip` —— 64 位包，供现代系统选用
 2. 双击 `localsend-win32.exe` 启动（首次运行可能弹出 SmartScreen 提示，点“更多信息 → 仍要运行”）
 3. 确认同一局域网内有其他设备运行 LocalSend（官方客户端或本程序均可），程序会自动在“设备”列表中出现对方
 4. 选中设备 → 点击“添加文件”选择要发送的文件 → 点击“发送”，对方确认后即开始传输

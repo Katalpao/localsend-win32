@@ -92,7 +92,8 @@ extern "system" fn receive_wnd_proc(
             WM_CREATE => {
                 let cs = lparam.0 as *const CREATESTRUCTW;
                 let raw = (*cs).lpCreateParams;
-                SetWindowLongPtrW(hwnd, GWLP_USERDATA, raw as isize);
+                // `LONG_PTR` is isize on 64-bit, i32 on 32-bit; `as _` adapts.
+                SetWindowLongPtrW(hwnd, GWLP_USERDATA, raw as _);
                 build_controls(hwnd);
                 LRESULT(0)
             }
