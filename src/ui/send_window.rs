@@ -81,7 +81,8 @@ extern "system" fn send_wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: L
             WM_CREATE => {
                 let cs = lparam.0 as *const CREATESTRUCTW;
                 let raw = (*cs).lpCreateParams;
-                SetWindowLongPtrW(hwnd, GWLP_USERDATA, raw as isize);
+                // `LONG_PTR` is isize on 64-bit, i32 on 32-bit; `as _` adapts.
+                SetWindowLongPtrW(hwnd, GWLP_USERDATA, raw as _);
                 build_controls(hwnd);
                 LRESULT(0)
             }

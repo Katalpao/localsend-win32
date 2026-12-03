@@ -3,7 +3,7 @@
 use crate::i18n;
 use crate::msg::WM_LANG_CHANGED;
 use crate::theme::{self, CtlKind};
-use crate::ui::{ctx_from_hwnd, set_font, BS_AUTOCHECKBOX, BS_PUSHBUTTON, ES_AUTOHSCROLL};
+use crate::ui::{ctx_from_hwnd, set_font, BS_AUTOCHECKBOX, BS_PUSHBUTTON, CBS_DROPDOWNLIST, ES_AUTOHSCROLL};
 use crate::util::{browse_folder, get_window_text, pcwstr, set_window_text, to_wide};
 use crate::AppInner;
 use std::sync::Arc;
@@ -76,7 +76,8 @@ extern "system" fn settings_wnd_proc(
             WM_CREATE => {
                 let cs = lparam.0 as *const CREATESTRUCTW;
                 let raw = (*cs).lpCreateParams;
-                SetWindowLongPtrW(hwnd, GWLP_USERDATA, raw as isize);
+                // `LONG_PTR` is isize on 64-bit, i32 on 32-bit; `as _` adapts.
+                SetWindowLongPtrW(hwnd, GWLP_USERDATA, raw as _);
                 build_controls(hwnd);
                 LRESULT(0)
             }

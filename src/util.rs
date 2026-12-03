@@ -61,7 +61,9 @@ pub fn open_file_dialog(owner: HWND, multiselect: bool, title: &str, filter_labe
             ..Default::default()
         };
         if multiselect {
-            ofn.Flags |= OFN_ALLOWMULTISELECT | OFN_EXPLORER;
+            // Plain assignment (no compound `|=`) so no reference is taken
+            // into the packed OPENFILENAMEW on 32-bit targets.
+            ofn.Flags = ofn.Flags | OFN_ALLOWMULTISELECT | OFN_EXPLORER;
         }
         if GetOpenFileNameW(&mut ofn).as_bool() {
             parse_open_filename(&buf)

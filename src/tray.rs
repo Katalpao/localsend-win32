@@ -33,7 +33,9 @@ pub fn create_tray_icon(hwnd: HWND, tip: &str) -> HICON {
             hIcon: icon,
             ..Default::default()
         };
-        fill(&mut nid.szTip, tip);
+        // 32-bit NOTIFYICONDATAW is `repr(packed)`: assign the array by value
+        // instead of taking a `&mut` reference into the packed struct (E0793).
+        nid.szTip = text_array(tip);
         let _ = Shell_NotifyIconW(NIM_ADD, &nid);
         // NOTE: We deliberately stay on the *default* notify-icon version (0)
         // instead of opting into NOTIFYICON_VERSION_4. Under v4 the shell
@@ -97,8 +99,8 @@ pub fn balloon(hwnd: HWND, icon: HICON, title: &str, text: &str) {
         };
         // Union field: uTimeout (milliseconds).
         nid.Anonymous.uTimeout = 4000;
-        fill(&mut nid.szInfo, text);
-        fill(&mut nid.szInfoTitle, title);
+        nid.szInfo = text_array(text);
+        nid.szInfoTitle = text_array(title);
         let _ = Shell_NotifyIconW(NIM_MODIFY, &nid);
     }
 }
@@ -116,13 +118,14 @@ pub fn remove_tray_icon(hwnd: HWND) {
     }
 }
 
-fn fill(buf: &mut [u16], s: &str) {
+/// Build a fixed-size UTF-16 buffer from a string (truncated to fit).
+/// Assignment (not a reference) is required because on 32-bit targets
+/// `NOTIFYICONDATAW` is packed and field references would be unaligned.
+fn text_array<const N: usize>(s: &str) -> [u16; N] {
     let w = to_wide(s);
-    for (i, ch) in w.iter().enumerate() {
-        if i < buf.len() {
-            buf[i] = *ch;
-        } else {
-            break;
-        }
+    let mut a = [0u16; N];
+    for i in 0..N.min(w.len()) {
+        a[i] = w[i];
     }
+    a
 }
